@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>曹操出行 - 连接预览</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-outer: #060d14;
+        --bg-screen: #0a131d;
+        /* 毛玻璃与半透明卡片变量 */
+        --glass-bg: rgba(255, 255, 255, 0.035);
+        --glass-hover: rgba(255, 255, 255, 0.06);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --border-focus: rgba(168, 230, 207, 0.5);
+        
+        --text: #f0f6fc;
+        --text-secondary: #9aaec0;
+        --text-muted: #5c7286;
+        
+        /* 品牌色系：高级薄荷绿 gradient */
+        --mint-primary: #a8e6cf;
+        --mint-secondary: #3be29f;
+        --mint-dark: #0f1712;
+        --mint-glow: rgba(168, 230, 207, 0.25);
+        
+        --red: #ff6b6b;
+        --radius-sm: 10px;
+        --radius-md: 16px;
+        --radius-lg: 24px;
+        --shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html, body {
+        height: 100%;
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        background:
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 226, 159, 0.12), transparent),
+          radial-gradient(ellipse 60% 40% at 88% 100%, rgba(11, 97, 255, 0.06), transparent),
+          linear-gradient(165deg, #04090e 0%, #0a131d 50%, #060b11 100%);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        min-height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      /* Phone frame */
+      .phone-frame {
+        width: min(390px, 94vw);
+        aspect-ratio: 390 / 844;
+        border-radius: 44px;
+        padding: 10px;
+        background: linear-gradient(145deg, #182430 0%, #0c151f 50%, #080e14 100%);
+        box-shadow:
+          var(--shadow),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          0 0 0 1px rgba(255, 255, 255, 0.05);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      .phone-frame::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 44px;
+        padding: 1px;
+        background: linear-gradient(160deg, rgba(255,255,255,0.15), transparent 40%, rgba(255,255,255,0.03));
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      .notch {
+        width: 120px;
+        height: 28px;
+        background: #000;
+        border-radius: 0 0 18px 18px;
+        margin: 0 auto 0;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 2;
+      }
+
+      .screen {
+        flex: 1;
+        width: 100%;
+        border-radius: 34px;
+        overflow: hidden;
+        background: var(--bg-screen);
+        position: relative;
+      }
+
+      .screen-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 10%, rgba(168, 230, 207, 0.08), transparent 40%),
+          radial-gradient(circle at 10% 90%, rgba(11, 97, 255, 0.05), transparent 40%),
+          var(--bg-screen);
+        pointer-events: none;
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        padding: 28px 22px 32px;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        animation: fadeIn 0.35s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Brand */
+      .brand {
+        margin-bottom: 28px;
+      }
+
+      .brand-logo {
+        height: 24px;
+        width: auto;
+        display: block;
+        mix-blend-mode: lighten;
+      }
+
+      /* Source badge */
+      .source-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 16px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(8px);
+        font-size: 12px;
+        color: var(--text-secondary);
+        width: fit-content;
+      }
+
+      .source-badge .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--mint-secondary);
+        box-shadow: 0 0 8px var(--mint-glow);
+      }
+
+      /* Typography */
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+
+      .page-connect h1 {
+        text-align: center;
+      }
+
+      .page-connect p.sub {
+        text-align: center;
+      }
+
+      p.sub {
+        color: var(--text-secondary);
+        margin: 0 0 24px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .sub strong { color: var(--mint-primary); font-weight: 600; }
+
+      /* Form */
+      .form-group {
+        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .input-wrap {
+        display: flex;
+        align-items: stretch;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-sm);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .input-wrap:focus-within {
+        border-color: var(--border-focus);
+        box-shadow: 0 0 0 3px rgba(168, 230, 207, 0.1);
+      }
+
+      .prefix {
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        background: rgba(0, 0, 0, 0.2);
+        border-right: 1px solid var(--glass-border);
+        flex-shrink: 0;
+      }
+
+      .input {
+        flex: 1;
+        min-width: 0;
+        padding: 13px 14px;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        outline: none;
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .input::placeholder { color: var(--text-muted); }
+
+      .row { display: flex; align-items: stretch; gap: 10px; }
+      .row .input-wrap { flex: 1; }
+
+      /* Captcha */
+      .captcha-box {
+        width: 100px;
+        flex-shrink: 0;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(135deg, #152736 0%, #0d1b26 100%);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Courier New', monospace;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        color: var(--mint-primary);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .captcha-box::before,
+      .captcha-box::after {
+        content: '';
+        position: absolute;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.12);
+        transform: rotate(-12deg);
+        width: 120%;
+      }
+
+      .captcha-box::before { top: 35%; left: -10%; }
+      .captcha-box::after { top: 65%; left: -10%; transform: rotate(8deg); }
+
+      /* SMS row */
+      .sms-wrap { position: relative; }
+      .sms-wrap .input { padding-right: 108px; }
+
+      .code-btn {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: none;
+        background: rgba(168, 230, 207, 0.12);
+        color: var(--mint-primary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s, opacity 0.2s;
+        white-space: nowrap;
+      }
+
+      .code-btn:hover:not(:disabled) { background: rgba(168, 230, 207, 0.2); }
+      .code-btn:disabled { opacity: 0.5; cursor: not-allowed; color: var(--text-muted); background: var(--glass-bg); }
+
+      /* Agreement */
+      .agree {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 8px 0 20px;
+      }
+
+      .agree input[type='checkbox'] {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        margin-top: 1px;
+        border-radius: 5px;
+        border: 1.5px solid var(--glass-border);
+        background: var(--glass-bg);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.2s;
+      }
+
+      .agree input[type='checkbox']:checked {
+        background: var(--mint-secondary);
+        border-color: var(--mint-secondary);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%230f1712' d='M4.5 8.5L1.5 5.5l1-1 2 2 4-4 1 1z'/%3E%3C/svg%3E");
+        background-size: 12px;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+
+      .small {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.5;
+      }
+
+      .small a {
+        color: var(--mint-primary);
+        text-decoration: none;
+      }
+
+      .small a:hover { text-decoration: underline; }
+
+      .page-connect {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .connect-content {
+        width: 100%;
+        margin-top: auto;
+        margin-bottom: auto;
+        transform: translateY(-10px);
+      }
+
+      .error-msg {
+        display: none;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        border-radius: var(--radius-sm);
+        background: rgba(255, 107, 107, 0.1);
+        border: 1px solid rgba(255, 107, 107, 0.2);
+        color: var(--red);
+        font-size: 12px;
+      }
+
+      /* Buttons & CTA */
+      .cta {
+        width: 100%;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, var(--mint-primary) 0%, var(--mint-secondary) 100%);
+        color: var(--mint-dark);
+        border: none;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        font-family: inherit;
+        box-shadow: 0 6px 20px var(--mint-glow);
+        transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(168, 230, 207, 0.35); }
+      .cta:active { transform: translateY(0); }
+      .cta:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+      /* Success page - Redesigned */
+      .page-token {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .page-token .header-group {
+        text-align: center;
+        margin-top: 10px;
+        margin-bottom: 24px;
+      }
+
+      .success-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: rgba(168, 230, 207, 0.12);
+        border: 1px solid rgba(168, 230, 207, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        box-shadow: 0 0 20px var(--mint-glow);
+      }
+
+      .success-icon svg {
+        width: 26px;
+        height: 26px;
+        stroke: var(--mint-primary);
+      }
+
+      /* Combined Card */
+      .combined-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding: 18px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .info-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .account-val {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--text);
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--glass-border);
+        width: 100%;
+      }
+
+      .token-section {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .token-section .info-label {
+        flex: 0 0 48px;
+      }
+
+      .token-box {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .token-val {
+        flex: 1;
+        word-break: break-all;
+        font-size: 13px;
+        font-family: 'SF Mono', 'Cascadia Code', 'Courier New', monospace;
+        color: var(--mint-primary);
+        line-height: 1.4;
+      }
+
+      .icon-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s, color 0.2s;
+        flex-shrink: 0;
+      }
+
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text);
+      }
+
+      .icon-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .token-actions {
+        margin-top: auto;
+      }
+
+      .connect-actions {
+        margin-top: auto;
+      }
+
+      .footer-note {
+        margin-top: 16px;
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-muted);
+        padding: 0 8px;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        bottom: 32px;
+        background: rgba(10, 19, 29, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 100;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (min-width: 600px) {
+        .wrap { padding: 48px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="phone-frame" role="img" aria-label="phone preview">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="screen-bg"></div>
+          <div class="card" id="page"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const source = params.get('source') || '';
+      const sourceMap = { qwen: '千问', oppo: 'OPPO AI' };
+      const sourceName = sourceMap[source] || '';
+
+      let state = { page: 'connect', phone: '', token: '' };
+
+      function brandHTML() {
+        return `
+          <div class="brand">
+            <img class="brand-logo" src="image 3.png" alt="曹操出行 caocao" />
+          </div>
+        `;
+      }
+
+      function sourceBadgeHTML() {
+        if (!sourceName) return '';
+        return `
+          <div class="source-badge">
+            <span class="dot"></span>
+            来自 ${sourceName}
+          </div>
+        `;
+      }
+
+      function render() {
+        const el = document.getElementById('page');
+        el.innerHTML = state.page === 'connect' ? connectHTML() : tokenHTML();
+        attachHandlers();
+      }
+
+      function connectHTML() {
+        return `
+          <div class="page-connect">
+            ${brandHTML()}
+            <div class="connect-content">
+              ${sourceBadgeHTML()}
+              <h1>欢迎使用曹操出行</h1>
+              <p class="sub">授权曹操出行账号，即可在 <strong>${sourceName || '原应用'}</strong> 中使用打车服务</p>
+
+              <div class="form-group">
+                <div class="label">手机号</div>
+                <div class="input-wrap">
+                  <span class="prefix">+86</span>
+                  <input id="phone" class="input" type="tel" maxlength="11" placeholder="请输入手机号" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="label">图形验证码</div>
+                <div class="row">
+                  <div class="input-wrap">
+                    <input id="imgcode" class="input" placeholder="请输入验证码" maxlength="4" />
+                  </div>
+                  <div class="captcha-box" title="点击刷新">AB12</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="label">短信验证码</div>
+                <div class="input-wrap sms-wrap">
+                  <input id="sms" class="input" placeholder="请输入短信验证码" maxlength="6" inputmode="numeric" />
+                  <button id="sendSms" type="button" class="code-btn">获取验证码</button>
+                </div>
+              </div>
+
+              <label class="agree">
+                <input id="agree" type="checkbox" />
+                <span class="small">我已阅读并同意 <a href="#">《服务协议》</a> 和 <a href="#">《隐私政策》</a></span>
+              </label>
+
+              <div id="error" class="error-msg"></div>
+            </div>
+
+            <div class="connect-actions">
+              <button id="submit" type="button" class="cta">登录 / 注册</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function tokenHTML() {
+        const masked = state.phone
+          ? state.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1 **** $2')
+          : '';
+        return `
+          <div class="page-token">
+            ${brandHTML()}
+            
+            <div class="header-group">
+              <div class="success-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <h1>账号授权成功</h1>
+              <p class="sub" style="margin-bottom:0">复制 Token 返回 <strong>${sourceName || '原应用'}</strong> 完成 Skill 配置</p>
+            </div>
+
+            <div class="combined-card">
+              <div class="info-row">
+                <span class="info-label">当前账号</span>
+                <span class="account-val">${masked}</span>
+              </div>
+              <div class="divider"></div>
+              <div class="token-section">
+                <span class="info-label">Token</span>
+                <div class="token-box">
+                  <div id="tokenVal" class="token-val">${state.token}</div>
+                  <button id="copyIconBtn" class="icon-btn" title="复制 Token">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="token-actions">
+              <button id="copyReturn" type="button" class="cta">
+                复制 Token 并返回
+              </button>
+              <div class="footer-note">
+                返回原应用后，将 Token 粘贴发送至对话框即可打车
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function attachHandlers() {
+        if (state.page === 'connect') {
+          document.getElementById('sendSms').onclick = sendSms;
+          document.getElementById('submit').onclick = submit;
+        } else {
+          document.getElementById('copyIconBtn').onclick = copyOnly;
+          document.getElementById('copyReturn').onclick = copyAndReturn;
+        }
+      }
+
+      let countdown = 0;
+      let timer = null;
+
+      function sendSms() {
+        const phone = document.getElementById('phone').value.trim();
+        if (!/^1\d{10}$/.test(phone)) {
+          showError('手机号格式不正确');
+          return;
+        }
+        showError('');
+        const btn = document.getElementById('sendSms');
+        countdown = 60;
+        btn.disabled = true;
+        btn.textContent = countdown + 's';
+        timer = setInterval(() => {
+          countdown--;
+          if (countdown <= 0) {
+            clearInterval(timer);
+            btn.disabled = false;
+            btn.textContent = '获取验证码';
+          } else {
+            btn.textContent = countdown + 's';
+          }
+        }, 1000);
+      }
+
+      function showError(msg) {
+        const e = document.getElementById('error');
+        if (!e) return;
+        if (!msg) {
+          e.style.display = 'none';
+        } else {
+          e.style.display = 'block';
+          e.textContent = msg;
+        }
+      }
+
+      function submit() {
+        const phone = document.getElementById('phone').value.trim();
+        const sms = document.getElementById('sms').value.trim();
+        const agree = document.getElementById('agree').checked;
+        const btn = document.getElementById('submit');
+
+        if (!/^1\d{10}$/.test(phone)) {
+          showError('手机号格式不正确');
+          return;
+        }
+        if (!sms) {
+          showError('请输入短信验证码');
+          return;
+        }
+        if (!agree) {
+          showError('请同意服务协议');
+          return;
+        }
+        showError('');
+        btn.disabled = true;
+        btn.textContent = '验证中...';
+
+        setTimeout(() => {
+          if (sms === '123456') {
+            state.page = 'token';
+            state.phone = phone;
+            state.token = 'mcp_p_1234567890abc';
+            render();
+            showToast('验证成功');
+          } else {
+            showError('验证码不正确');
+            btn.disabled = false;
+            btn.textContent = '登录 / 注册';
+          }
+        }, 800);
+      }
+
+      function showToast(text) {
+        const t = document.getElementById('toast');
+        t.textContent = text;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 1800);
+      }
+
+      async function copyOnly() {
+        try {
+          await navigator.clipboard.writeText(state.token);
+          showToast('Token 已复制');
+        } catch (e) {
+          showToast('复制失败');
+        }
+      }
+
+      async function copyAndReturn() {
+        try {
+          await navigator.clipboard.writeText(state.token);
+          showToast('Token 已复制');
+          setTimeout(() => {
+            showToast('即将返回' + (sourceName || '原应用'));
+          }, 700);
+        } catch (e) {
+          showToast('复制失败');
+        }
+      }
+
+      render();
+    </script>
+  </body>
+</html>
