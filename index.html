@@ -608,7 +608,7 @@
       const sourceMap = { qwen: '千问', oppo: 'OPPO AI' };
       const sourceName = sourceMap[source] || '';
 
-      let state = { page: 'connect', phone: '', token: '' };
+      let state = { page: 'connect', phone: '', token: '', showToken: false };
 
       function brandHTML() {
         return `
@@ -688,6 +688,7 @@
         const masked = state.phone
           ? state.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1 **** $2')
           : '';
+        const tokenDisplay = state.showToken ? state.token : maskToken(state.token);
         return `
           <div class="page-token">
             ${brandHTML()}
@@ -711,8 +712,13 @@
               <div class="token-section">
                 <span class="info-label">Token</span>
                 <div class="token-box">
-                  <div id="tokenVal" class="token-val">${state.token}</div>
-                  <button id="copyIconBtn" class="icon-btn" title="复制 Token">
+                  <div id="tokenVal" class="token-val">${tokenDisplay}</div>
+                  <button id="toggleTokenBtn" class="icon-btn" type="button" title="${state.showToken ? '隐藏 Token' : '查看 Token'}" aria-label="${state.showToken ? '隐藏 Token' : '查看 Token'}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      ${state.showToken ? '<path d="M3 3l18 18"></path><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"></path><circle cx="12" cy="12" r="2.5"></circle>' : '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"></path><circle cx="12" cy="12" r="2.5"></circle>'}
+                    </svg>
+                  </button>
+                  <button id="copyIconBtn" class="icon-btn" type="button" title="复制 Token" aria-label="复制 Token">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -744,6 +750,7 @@
           document.getElementById('submit').onclick = submit;
           updateSubmitState();
         } else {
+          document.getElementById('toggleTokenBtn').onclick = toggleToken;
           document.getElementById('copyIconBtn').onclick = copyOnly;
           document.getElementById('copyReturn').onclick = copyAndReturn;
         }
@@ -751,6 +758,17 @@
 
       let countdown = 0;
       let timer = null;
+
+      function maskToken(token) {
+        if (!token) return '';
+        if (token.length <= 8) return '*'.repeat(token.length);
+        return token.slice(0, 6) + '*'.repeat(token.length - 10) + token.slice(-4);
+      }
+
+      function toggleToken() {
+        state.showToken = !state.showToken;
+        render();
+      }
 
       function updateSubmitState() {
         const phone = document.getElementById('phone').value.trim();
@@ -827,7 +845,7 @@
           if (sms === '123456') {
             state.page = 'token';
             state.phone = phone;
-            state.token = 'mcp_p_1234567890abc';
+            state.token = 'mcp_p_123450abc';
             render();
             showToast('验证成功');
           } else {
