@@ -26,9 +26,6 @@
         --mint-secondary: #3be29f;
         --mint-dark: #0f1712;
         --mint-glow: rgba(168, 230, 207, 0.25);
-        --mint-disabled-primary: #5f9f89;
-        --mint-disabled-secondary: #277a5b;
-        --mint-disabled-glow: rgba(59, 226, 159, 0.08);
         
         --red: #ff6b6b;
         --radius-sm: 10px;
@@ -139,12 +136,31 @@
       /* Brand */
       .brand {
         margin-bottom: 28px;
+        position: relative;
+        min-height: 32px;
+      }
+
+      .back-mark {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: #fff;
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 1;
+        cursor: pointer;
       }
 
       .brand-logo {
         height: 24px;
         width: auto;
         display: block;
+        margin: 4px auto 0;
         mix-blend-mode: lighten;
       }
 
@@ -405,13 +421,7 @@
 
       .cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(168, 230, 207, 0.35); }
       .cta:active { transform: translateY(0); }
-      .cta:disabled {
-        background: linear-gradient(135deg, var(--mint-disabled-primary) 0%, var(--mint-disabled-secondary) 100%);
-        color: rgba(15, 23, 18, 0.72);
-        box-shadow: 0 4px 14px var(--mint-disabled-glow);
-        cursor: not-allowed;
-        transform: none;
-      }
+      .cta:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
       /* Success page - Redesigned */
       .page-token {
@@ -608,11 +618,12 @@
       const sourceMap = { qwen: '千问', oppo: 'OPPO AI' };
       const sourceName = sourceMap[source] || '';
 
-      let state = { page: 'connect', phone: '', token: '', showToken: false };
+      let state = { page: 'connect', phone: '', token: '' };
 
       function brandHTML() {
         return `
           <div class="brand">
+            <button class="back-mark" type="button" aria-label="返回">&#8592;</button>
             <img class="brand-logo" src="image 3.png" alt="曹操出行 caocao" />
           </div>
         `;
@@ -678,7 +689,7 @@
             </div>
 
             <div class="connect-actions">
-              <button id="submit" type="button" class="cta" disabled>登录 / 注册</button>
+              <button id="submit" type="button" class="cta">登录 / 注册</button>
             </div>
           </div>
         `;
@@ -688,7 +699,6 @@
         const masked = state.phone
           ? state.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1 **** $2')
           : '';
-        const tokenDisplay = state.showToken ? state.token : maskToken(state.token);
         return `
           <div class="page-token">
             ${brandHTML()}
@@ -712,13 +722,8 @@
               <div class="token-section">
                 <span class="info-label">Token</span>
                 <div class="token-box">
-                  <div id="tokenVal" class="token-val">${tokenDisplay}</div>
-                  <button id="toggleTokenBtn" class="icon-btn" type="button" title="${state.showToken ? '隐藏 Token' : '查看 Token'}" aria-label="${state.showToken ? '隐藏 Token' : '查看 Token'}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      ${state.showToken ? '<path d="M3 3l18 18"></path><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"></path><circle cx="12" cy="12" r="2.5"></circle>' : '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"></path><circle cx="12" cy="12" r="2.5"></circle>'}
-                    </svg>
-                  </button>
-                  <button id="copyIconBtn" class="icon-btn" type="button" title="复制 Token" aria-label="复制 Token">
+                  <div id="tokenVal" class="token-val">${state.token}</div>
+                  <button id="copyIconBtn" class="icon-btn" title="复制 Token">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -742,15 +747,9 @@
 
       function attachHandlers() {
         if (state.page === 'connect') {
-          ['phone', 'imgcode', 'sms'].forEach((id) => {
-            document.getElementById(id).addEventListener('input', updateSubmitState);
-          });
-          document.getElementById('agree').addEventListener('change', updateSubmitState);
           document.getElementById('sendSms').onclick = sendSms;
           document.getElementById('submit').onclick = submit;
-          updateSubmitState();
         } else {
-          document.getElementById('toggleTokenBtn').onclick = toggleToken;
           document.getElementById('copyIconBtn').onclick = copyOnly;
           document.getElementById('copyReturn').onclick = copyAndReturn;
         }
@@ -758,27 +757,6 @@
 
       let countdown = 0;
       let timer = null;
-
-      function maskToken(token) {
-        if (!token) return '';
-        if (token.length <= 8) return '*'.repeat(token.length);
-        return token.slice(0, 6) + '*'.repeat(token.length - 10) + token.slice(-4);
-      }
-
-      function toggleToken() {
-        state.showToken = !state.showToken;
-        render();
-      }
-
-      function updateSubmitState() {
-        const phone = document.getElementById('phone').value.trim();
-        const imgcode = document.getElementById('imgcode').value.trim();
-        const sms = document.getElementById('sms').value.trim();
-        const agree = document.getElementById('agree').checked;
-        const btn = document.getElementById('submit');
-
-        btn.disabled = !(/^1\d{10}$/.test(phone) && imgcode.length === 4 && sms.length === 6 && agree);
-      }
 
       function sendSms() {
         const phone = document.getElementById('phone').value.trim();
@@ -822,11 +800,6 @@
 
         if (!/^1\d{10}$/.test(phone)) {
           showError('手机号格式不正确');
-          return;
-        }
-        const imgcode = document.getElementById('imgcode').value.trim();
-        if (imgcode.length !== 4) {
-          showError('请输入图形验证码');
           return;
         }
         if (!sms) {
