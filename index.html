@@ -26,6 +26,9 @@
         --mint-secondary: #3be29f;
         --mint-dark: #0f1712;
         --mint-glow: rgba(168, 230, 207, 0.25);
+        --mint-disabled-primary: #5f9f89;
+        --mint-disabled-secondary: #277a5b;
+        --mint-disabled-glow: rgba(59, 226, 159, 0.08);
         
         --red: #ff6b6b;
         --radius-sm: 10px;
@@ -402,7 +405,13 @@
 
       .cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(168, 230, 207, 0.35); }
       .cta:active { transform: translateY(0); }
-      .cta:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+      .cta:disabled {
+        background: linear-gradient(135deg, var(--mint-disabled-primary) 0%, var(--mint-disabled-secondary) 100%);
+        color: rgba(15, 23, 18, 0.72);
+        box-shadow: 0 4px 14px var(--mint-disabled-glow);
+        cursor: not-allowed;
+        transform: none;
+      }
 
       /* Success page - Redesigned */
       .page-token {
@@ -669,7 +678,7 @@
             </div>
 
             <div class="connect-actions">
-              <button id="submit" type="button" class="cta">登录 / 注册</button>
+              <button id="submit" type="button" class="cta" disabled>登录 / 注册</button>
             </div>
           </div>
         `;
@@ -727,8 +736,13 @@
 
       function attachHandlers() {
         if (state.page === 'connect') {
+          ['phone', 'imgcode', 'sms'].forEach((id) => {
+            document.getElementById(id).addEventListener('input', updateSubmitState);
+          });
+          document.getElementById('agree').addEventListener('change', updateSubmitState);
           document.getElementById('sendSms').onclick = sendSms;
           document.getElementById('submit').onclick = submit;
+          updateSubmitState();
         } else {
           document.getElementById('copyIconBtn').onclick = copyOnly;
           document.getElementById('copyReturn').onclick = copyAndReturn;
@@ -737,6 +751,16 @@
 
       let countdown = 0;
       let timer = null;
+
+      function updateSubmitState() {
+        const phone = document.getElementById('phone').value.trim();
+        const imgcode = document.getElementById('imgcode').value.trim();
+        const sms = document.getElementById('sms').value.trim();
+        const agree = document.getElementById('agree').checked;
+        const btn = document.getElementById('submit');
+
+        btn.disabled = !(/^1\d{10}$/.test(phone) && imgcode.length === 4 && sms.length === 6 && agree);
+      }
 
       function sendSms() {
         const phone = document.getElementById('phone').value.trim();
@@ -780,6 +804,11 @@
 
         if (!/^1\d{10}$/.test(phone)) {
           showError('手机号格式不正确');
+          return;
+        }
+        const imgcode = document.getElementById('imgcode').value.trim();
+        if (imgcode.length !== 4) {
+          showError('请输入图形验证码');
           return;
         }
         if (!sms) {
